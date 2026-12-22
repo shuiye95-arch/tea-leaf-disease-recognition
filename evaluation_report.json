@@ -1,0 +1,52 @@
+{
+  "timestamp": "2025-11-28T09:27:07",
+  "model_info": {
+    "num_classes": 6,
+    "class_names": [
+      "Healthy leaf",
+      "Tea aglae leaf spot",
+      "Tea bud blight",
+      "Tea cercospora scab",
+      "Tea grey blight",
+      "Tea leaf blight"
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.9956859361518551,
+    "precision": 0.995690947821607,
+    "recall": 0.9956859361518551,
+    "f1_score": 0.9956831635653399
+  },
+  "per_class_metrics": {
+    "Healthy leaf": {
+      "precision": 0.9917355371900827,
+      "recall": 0.995850622406639,
+      "f1_score": 0.9937888198757764
+    },
+    "Tea aglae leaf spot": {
+      "precision": 1.0,
+      "recall": 0.9979253112033195,
+      "f1_score": 0.9989615784008308
+    },
+    "Tea bud blight": {
+      "precision": 0.997867803837953,
+      "recall": 1.0,
+      "f1_score": 0.9989327641408752
+    },
+    "Tea cercospora scab": {
+      "precision": 0.9950372208436724,
+      "recall": 0.9975124378109452,
+      "f1_score": 0.9962732919254659
+    },
+    "Tea grey blight": {
+      "precision": 0.9959514170040485,
+      "recall": 0.984,
+      "f1_score": 0.9899396378269618
+    },
+    "Tea leaf blight": {
+      "precision": 0.9915966386554622,
+      "recall": 0.9936842105263158,
+      "f1_score": 0.9926393270241851
+    }
+  }
+}
