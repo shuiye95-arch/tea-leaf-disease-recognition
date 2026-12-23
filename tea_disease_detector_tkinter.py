@@ -10,9 +10,10 @@ import threading
 print("Using Tkinter version of Tea Disease Detection System")
 
 # Add project root directory to path
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, PROJECT_DIR)
 
-from models.resnet50_modified import ModifiedResNet50
+from models.model_utils import load_trained_model
 from utils.data_loader import get_data_transforms
 
 
@@ -142,12 +143,12 @@ class TeaDiseaseDetectorTkinter:
         right_frame.rowconfigure(0, weight=1)
 
     def load_model(self):
-        """Load model"""
+        """Load model (offline, no ImageNet download; architecture read from checkpoint)"""
         try:
             self.status_var.set("Loading model...")
             self.root.update()
 
-            # Simplified data transformation - avoid importing TrainConfig
+            # Must match the val/test transform used in training (utils/data_loader.py)
             from torchvision import transforms
             self.transform = transforms.Compose([
                 transforms.Resize((224, 224)),
@@ -155,17 +156,16 @@ class TeaDiseaseDetectorTkinter:
                 transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
             ])
 
-            # Try to load compressed model, otherwise use original model
-            model_path = 'compressed_model.pth' if os.path.exists('compressed_model.pth') else 'best_model.pth'
+            candidates = [os.path.join(PROJECT_DIR, p) for p in ('compressed_model.pth', 'best_model.pth')]
+            model_path = next((p for p in candidates if os.path.exists(p)), None)
+            if model_path is None:
+                raise FileNotFoundError("compressed_model.pth / best_model.pth not found - please train the model first")
 
-            self.model = ModifiedResNet50(num_classes=6)
-            checkpoint = torch.load(model_path, map_location='cpu')
-            self.model.load_state_dict(checkpoint['model_state_dict'])
-            self.model.eval()
-
+            self.model, _ = load_trained_model(model_path, device='cpu')
             self.status_var.set(f"Model loaded successfully: {os.path.basename(model_path)}")
 
         except Exception as e:
+            self.model = None
             messagebox.showerror("Error", f"Model loading failed: {str(e)}")
             self.status_var.set("Model loading failed")
 
@@ -218,6 +218,9 @@ class TeaDiseaseDetectorTkinter:
 
     def start_prediction(self, image_path):
         """Start prediction"""
+        if self.model is None:
+            messagebox.showerror("Error", "Model is not loaded - cannot run detection")
+            return
         self.status_var.set("Analyzing image...")
         self.result_text.delete(1.0, tk.END)
         self.result_text.insert(tk.END, "Analyzing...")

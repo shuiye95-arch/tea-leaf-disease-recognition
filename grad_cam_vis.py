@@ -13,7 +13,7 @@ import random
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from models.resnet50_modified import ModifiedResNet50
+from models.model_utils import load_trained_model
 from train_config import TrainConfig
 from utils.data_loader import get_data_transforms
 
@@ -25,19 +25,13 @@ class MultiPanelGradCAM:
         self.config = config
         self.device = torch.device('cpu')
 
-        # Load model
-        self.model = ModifiedResNet50(
-            num_classes=config.num_classes,
-            dropout_rate=config.dropout_rate,
-            use_attention=config.use_triple_attention
-        ).to(self.device)
-
-        checkpoint = torch.load(model_path, map_location=self.device)
-        self.model.load_state_dict(checkpoint['model_state_dict'])
-        self.model.eval()
+        # Load model（按 checkpoint 中保存的结构重建，不联网下载预训练权重）
+        self.model, checkpoint = load_trained_model(model_path, config, self.device)
 
         # Target layer
-        self.target_layer = self.model.backbone.layer4[-1].conv3
+        # 目标层：分类前最后一个特征图（含注意力模块输出）。
+        # 原来挂在 layer4[-1].conv3 上，那是注意力和残差相加之前的位置，看不到注意力的作用。
+        self.target_layer = self.model.gradcam_target_layer()
 
         # Data preprocessing
         _, self.val_transform = get_data_transforms()
@@ -66,7 +60,7 @@ class MultiPanelGradCAM:
                 gradients.append(grad_output[0].detach())
 
             forward_handle = self.target_layer.register_forward_hook(forward_hook)
-            backward_handle = self.target_layer.register_backward_hook(backward_hook)
+            backward_handle = self.target_layer.register_full_backward_hook(backward_hook)
 
             # Forward pass
             outputs = self.model(input_tensor)
@@ -162,10 +156,10 @@ class MultiPanelGradCAM:
         axes[1, 0].axis('off')
         plt.colorbar(im4, ax=axes[1, 0], fraction=0.046, pad=0.04)
 
-        # 5. Unscaled CAM (224x224)
+        # 5. 对比度增强后的 CAM（仅用于显示；原标题 Unscaled 与实际不符）
         cam_224 = cv2.resize(cam, (224, 224))
         im5 = axes[1, 1].imshow(cam_224, cmap='jet')
-        axes[1, 1].set_title('Unscaled CAM (224x224)', fontsize=14, fontweight='bold')
+        axes[1, 1].set_title('Contrast-enhanced CAM (224x224)', fontsize=14, fontweight='bold')
         axes[1, 1].axis('off')
         plt.colorbar(im5, ax=axes[1, 1], fraction=0.046, pad=0.04)
 

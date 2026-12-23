@@ -1,52 +1,109 @@
 {
-  "timestamp": "2025-11-28T09:27:07",
-  "model_info": {
+  "timestamp": "2026-11-01T21:08:59",
+  "model_path": "best_model.pth",
+  "arch_config": {
     "num_classes": 6,
-    "class_names": [
-      "Healthy leaf",
-      "Tea aglae leaf spot",
-      "Tea bud blight",
-      "Tea cercospora scab",
-      "Tea grey blight",
-      "Tea leaf blight"
-    ]
+    "dropout_rate": 0.5,
+    "use_attention": false,
+    "head": "linear"
   },
+  "data_dir": "data/processed",
   "metrics": {
-    "accuracy": 0.9956859361518551,
-    "precision": 0.995690947821607,
-    "recall": 0.9956859361518551,
-    "f1_score": 0.9956831635653399
+    "num_samples": 1325,
+    "accuracy": 0.9652830188679246,
+    "macro_precision": 0.9647664432310613,
+    "macro_recall": 0.9593224689642378,
+    "macro_f1": 0.9613379430072292,
+    "weighted_precision": 0.9665010463713911,
+    "weighted_recall": 0.9652830188679246,
+    "weighted_f1": 0.9652095638126329
   },
   "per_class_metrics": {
     "Healthy leaf": {
-      "precision": 0.9917355371900827,
-      "recall": 0.995850622406639,
-      "f1_score": 0.9937888198757764
+      "precision": 0.956,
+      "recall": 0.9835390946502057,
+      "f1_score": 0.9695740365111561,
+      "support": 243
     },
     "Tea aglae leaf spot": {
       "precision": 1.0,
-      "recall": 0.9979253112033195,
-      "f1_score": 0.9989615784008308
+      "recall": 0.9885057471264368,
+      "f1_score": 0.9942196531791907,
+      "support": 261
     },
     "Tea bud blight": {
-      "precision": 0.997867803837953,
+      "precision": 0.9140625,
       "recall": 1.0,
-      "f1_score": 0.9989327641408752
+      "f1_score": 0.9551020408163265,
+      "support": 234
     },
     "Tea cercospora scab": {
-      "precision": 0.9950372208436724,
-      "recall": 0.9975124378109452,
-      "f1_score": 0.9962732919254659
+      "precision": 0.9838709677419355,
+      "recall": 0.905940594059406,
+      "f1_score": 0.9432989690721649,
+      "support": 202
     },
     "Tea grey blight": {
-      "precision": 0.9959514170040485,
-      "recall": 0.984,
-      "f1_score": 0.9899396378269618
+      "precision": 0.9504132231404959,
+      "recall": 0.9126984126984127,
+      "f1_score": 0.9311740890688259,
+      "support": 126
     },
     "Tea leaf blight": {
-      "precision": 0.9915966386554622,
-      "recall": 0.9936842105263158,
-      "f1_score": 0.9926393270241851
+      "precision": 0.984251968503937,
+      "recall": 0.9652509652509652,
+      "f1_score": 0.9746588693957114,
+      "support": 259
     }
-  }
+  },
+  "confusion_matrix": [
+    [
+      239,
+      0,
+      2,
+      0,
+      0,
+      2
+    ],
+    [
+      3,
+      258,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      234,
+      0,
+      0,
+      0
+    ],
+    [
+      8,
+      0,
+      11,
+      183,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      7,
+      2,
+      115,
+      2
+    ],
+    [
+      0,
+      0,
+      2,
+      1,
+      6,
+      250
+    ]
+  ]
 }

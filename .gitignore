@@ -1,18 +1,42 @@
-data/
+# Dataset (private) - keep only the split manifest and summary
+data/raw/
+data/annotated/
+data/processed/
+data/processed_image_split/
+data/__pycache__/
+
+# Model weights (too large for GitHub)
 *.pth
 *.pt
-*.pdf
-*.docx
-BetterAttentionGradRES/
-multipanel_results/
-weak_attention_analysis/
+
+# Environment and caches
+.venv/
 __pycache__/
+*.pyc
 .idea/
 .DS_Store
+
+# Not for publishing
+论文/
+_原始代码备份_20261031/
+修改说明.md
+*.pdf
+*.docx
+
+# Large or outdated output folders
+BetterAttentionGradRES/
+multipanel_results/
+out_optimize/
+weak_attention_analysis/
+evaluation/
+training/
+models/saved/
+runs/
+
+# Scratch / superseded files
 config.py
 test_training.py
-xiaorongDUIBI.py
 tea_disease_detector.py
-e5e1c965327ea6a2664d9b765cd35445.jpg
-
+model_diagnostic_report.txt
+/training_history.json
 optimized_*.png

@@ -21,7 +21,8 @@ class TrainConfig:
     # 图像处理
     image_size: tuple = (224, 224)
     batch_size: int = 32  # 开题报告要求: BatchSize=32
-    num_workers: int = 0  # Mac上建议设为0
+    num_workers: int = -1  # -1 表示自动：有 CUDA 时用 4 个进程读数据，否则 0（Mac/MPS 建议 0）
+    seed: int = 42
 
     # 类别名称 (根据你的文件夹名称)
     class_names: tuple = (
@@ -64,6 +65,13 @@ class TrainConfig:
     # === 数据增强配置 (开题报告要求) ===
     data_augmentation: bool = True
     augmentation_methods: List[str] = None
+    use_mixup: bool = True      # 开题报告要求的 MixUp
+    mixup_alpha: float = 0.2    # Beta(alpha, alpha) 采样混合系数
+    mixup_prob: float = 0.5     # 每个 batch 以该概率做 MixUp
+
+    # === 模型结构变体（消融实验用，见 models/resnet50_modified.py 的 MODEL_VARIANTS）===
+    head: str = "mlp"
+    verbose: bool = True        # 创建配置时是否打印配置信息
 
     def __post_init__(self):
         # 设置数据增强方法 (开题报告要求: 翻转、旋转、色彩抖动、随机裁剪、MixUp)
@@ -72,13 +80,21 @@ class TrainConfig:
                 'flip', 'rotation', 'color_jitter', 'random_crop', 'mixup'
             ]
 
-        # 设备配置 (Mac优化)
-        self.device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+        # 设备配置：NVIDIA 显卡 > Apple MPS > CPU
+        if torch.cuda.is_available():
+            self.device = torch.device("cuda")
+        elif getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+            self.device = torch.device("mps")
+        else:
+            self.device = torch.device("cpu")
+        if self.num_workers < 0:
+            self.num_workers = 4 if self.device.type == "cuda" else 0
 
         # 创建必要的目录
         self._create_directories()
 
-        self._print_config()
+        if self.verbose:
+            self._print_config()
 
     def _create_directories(self):
         """创建必要的目录"""
@@ -117,6 +133,7 @@ class TrainConfig:
         print(f"🔄 数据增强:")
         print(f"  - 启用增强: {self.data_augmentation}")
         print(f"  - 增强方法: {self.augmentation_methods}")
+        print(f"  - MixUp: {self.use_mixup} (alpha={self.mixup_alpha}, p={self.mixup_prob})")
         print("=" * 60)
 
     def to_dict(self):
@@ -210,9 +227,10 @@ class ThesisTrainConfig(TrainConfig):
         self.early_stopping_patience = 15  # 开题报告: 连续15个Epoch停止
         self.dropout_rate = 0.5  # 开题报告: Dropout比例0.5
 
-        # 数据集信息 (开题报告: 8792张图片，6个类别)
+        # 数据集信息 (开题报告写的是 8792 张；data/raw 实际为 8787 张，
+        # 且约每 3 张是同一片叶子的原图+增强版本，独立叶片约 3380 组，见 data/split_summary.json)
         self.dataset_info = {
-            'total_images': 8792,
+            'total_images': 8787,
             'class_distribution': {
                 'Healthy leaf': '未知',
                 'Tea aglae leaf spot': 1730,  # 样本数量最多
@@ -225,9 +243,8 @@ class ThesisTrainConfig(TrainConfig):
         }
 
 
-# 创建配置实例
-default_config = TrainConfig()
-thesis_config = ThesisTrainConfig()
+# 注：原来这里在 import 时就创建了两个配置实例（会打印两遍配置），
+# 在 Windows 多进程读数据时每个子进程都会重复打印，已移除；需要时自行 TrainConfig() 即可。
 
 if __name__ == "__main__":
     # 测试配置

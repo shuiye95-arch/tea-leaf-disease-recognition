@@ -13,7 +13,7 @@ import random
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from models.resnet50_modified import ModifiedResNet50
+from models.model_utils import load_trained_model
 from train_config import TrainConfig
 from utils.data_loader import get_data_transforms
 
@@ -25,22 +25,16 @@ class OptimizedGradCAM:
         self.config = config
         self.device = torch.device('cpu')
 
-        # Load model
-        self.model = ModifiedResNet50(
-            num_classes=config.num_classes,
-            dropout_rate=config.dropout_rate,
-            use_attention=config.use_triple_attention
-        ).to(self.device)
+        # Load model（按 checkpoint 中保存的结构重建，不联网下载预训练权重）
+        self.model, checkpoint = load_trained_model(model_path, config, self.device)
 
-        checkpoint = torch.load(model_path, map_location=self.device)
-        self.model.load_state_dict(checkpoint['model_state_dict'])
-        self.model.eval()
-
-        # 尝试多个目标层以获得更好的CAM
-        self.target_layers = [
-            self.model.backbone.layer4[-1].conv3,  # 原始层
-            self.model.backbone.layer4[-1],  # 整个block
-        ]
+        # 目标层：注意力模块输出（分类前最后的特征图），以及 layer4 输出（注意力之前）作对比。
+        # 原来用的是 layer4[-1].conv3（残差相加和注意力之前），不能反映注意力的作用。
+        # 注意：本脚本对 CAM 做了较强的对比度增强（_enhance_cam_contrast），论文中使用这些图时请注明。
+        self.target_layers = [self.model.gradcam_target_layer()]
+        if self.model.use_attention:
+            self.target_layers.append(self.model.backbone.layer4)
+        self.target_layer_names = ['attention_layer4' if self.model.use_attention else 'layer4', 'layer4'][:len(self.target_layers)]
 
         _, self.val_transform = get_data_transforms()
 
@@ -82,7 +76,7 @@ class OptimizedGradCAM:
                     # 选择激活更强的CAM
                     if best_cam is None or cam.max() > best_cam.max():
                         best_cam = cam
-                        best_layer_name = f"layer_{i + 1}"
+                        best_layer_name = self.target_layer_names[i]
 
             if best_cam is None:
                 return None
@@ -121,7 +115,7 @@ class OptimizedGradCAM:
             gradients.append(grad_output[0].detach())
 
         forward_handle = target_layer.register_forward_hook(forward_hook)
-        backward_handle = target_layer.register_backward_hook(backward_hook)
+        backward_handle = target_layer.register_full_backward_hook(backward_hook)
 
         try:
             # Forward pass

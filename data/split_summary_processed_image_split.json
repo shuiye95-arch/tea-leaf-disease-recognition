@@ -1,0 +1,96 @@
+{
+  "mode": "image",
+  "seed": 42,
+  "near_dup_threshold": 100,
+  "ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "raw_images": 8787,
+  "exact_duplicates_removed": 0,
+  "label_conflicts_removed": 0,
+  "classes": {
+    "Healthy leaf": {
+      "images": 1604,
+      "groups": 618,
+      "group_sizes": {
+        "1": 125,
+        "3": 493
+      },
+      "train": 1122,
+      "val": 241,
+      "test": 241
+    },
+    "Tea aglae leaf spot": {
+      "images": 1730,
+      "groups": 666,
+      "group_sizes": {
+        "1": 134,
+        "3": 532
+      },
+      "train": 1210,
+      "val": 260,
+      "test": 260
+    },
+    "Tea bud blight": {
+      "images": 1562,
+      "groups": 596,
+      "group_sizes": {
+        "1": 113,
+        "3": 483
+      },
+      "train": 1094,
+      "val": 234,
+      "test": 234
+    },
+    "Tea cercospora scab": {
+      "images": 1339,
+      "groups": 522,
+      "group_sizes": {
+        "1": 113,
+        "2": 1,
+        "3": 408
+      },
+      "train": 937,
+      "val": 201,
+      "test": 201
+    },
+    "Tea grey blight": {
+      "images": 834,
+      "groups": 318,
+      "group_sizes": {
+        "1": 60,
+        "3": 258
+      },
+      "train": 584,
+      "val": 125,
+      "test": 125
+    },
+    "Tea leaf blight": {
+      "images": 1718,
+      "groups": 660,
+      "group_sizes": {
+        "1": 131,
+        "3": 529
+      },
+      "train": 1202,
+      "val": 258,
+      "test": 258
+    }
+  },
+  "totals": {
+    "train": 6149,
+    "val": 1319,
+    "test": 1319
+  },
+  "total_groups": 3380,
+  "leakage_check": {
+    "clean": false,
+    "cross_split_identical_files": 0,
+    "cross_split_near_duplicate_pairs": 3730,
+    "test_images": 1319,
+    "test_images_with_copy_in_train": 1105,
+    "test_images_with_copy_in_train_pct": 83.78
+  }
+}

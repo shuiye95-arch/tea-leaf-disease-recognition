@@ -11,7 +11,7 @@ import pandas as pd
 # Add project root directory to Python path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from models.resnet50_modified import ModifiedResNet50
+from models.model_utils import load_trained_model
 from train_config import TrainConfig
 from utils.data_loader import TeaDiseaseDataset, get_data_transforms
 from torch.utils.data import DataLoader
@@ -25,19 +25,12 @@ class ConfusionMatrixAnalyzer:
         self.device = torch.device(config.device)
         self.model_path = model_path
 
-        # Load model
-        self.model = ModifiedResNet50(
-            num_classes=config.num_classes,
-            dropout_rate=config.dropout_rate,
-            use_attention=config.use_triple_attention
-        ).to(self.device)
-
-        checkpoint = torch.load(model_path, map_location=self.device)
-        self.model.load_state_dict(checkpoint['model_state_dict'])
-        self.model.eval()
+        # Load model（按 checkpoint 中保存的结构重建，不联网下载预训练权重）
+        self.model, checkpoint = load_trained_model(model_path, config, self.device)
 
         print(f"✅ Model loaded: {model_path}")
-        print(f"📊 Validation accuracy: {checkpoint['metrics']['val_acc']:.2f}%")
+        if checkpoint.get('metrics'):
+            print(f"📊 Validation accuracy: {checkpoint['metrics']['val_acc']:.2f}%")
 
     def generate_confusion_matrix(self, data_loader, save_path='confusion_matrix.png', normalize=True):
         """Generate confusion matrix"""
@@ -133,7 +126,7 @@ class ConfusionMatrixAnalyzer:
         f1_per_class = f1_score(true_labels, predictions, average=None)
 
         # Overall metrics
-        accuracy = np.mean(true_labels == predictions)
+        accuracy = np.mean(np.array(true_labels) == np.array(predictions))  # 原写法是 list==list，结果只会是 0 或 1
         macro_precision = precision_score(true_labels, predictions, average='macro')
         macro_recall = recall_score(true_labels, predictions, average='macro')
         macro_f1 = f1_score(true_labels, predictions, average='macro')
@@ -226,14 +219,7 @@ def create_comparison_confusion_matrix(model_paths, config, data_loader, save_pa
 
     for i, model_path in enumerate(model_paths):
         # Load model
-        model = ModifiedResNet50(
-            num_classes=config.num_classes,
-            dropout_rate=config.dropout_rate
-        ).to(config.device)
-
-        checkpoint = torch.load(model_path, map_location=config.device)
-        model.load_state_dict(checkpoint['model_state_dict'])
-        model.eval()
+        model, _ = load_trained_model(model_path, config, config.device)
 
         # Collect predictions
         all_predictions = []
@@ -263,7 +249,8 @@ def create_comparison_confusion_matrix(model_paths, config, data_loader, save_pa
                     cbar_kws={'shrink': 0.8},
                     annot_kws={'size': 14})  # 修改：增大热图中数字的字体大小
 
-        model_name = os.path.basename(model_path).replace('.pth', '')
+        model_name = os.path.basename(os.path.dirname(os.path.abspath(model_path))) \
+            if os.path.basename(model_path) == 'best_model.pth' else os.path.basename(model_path).replace('.pth', '')
         accuracy = np.mean(np.array(all_predictions) == np.array(all_labels))
         axes[i].set_title(f'{model_name}\nAccuracy: {accuracy:.3f}', fontsize=16)  # 修改：增大子图标题字体大小
         axes[i].set_xlabel('Predicted Label', fontsize=14)  # 修改：增大x轴标签字体大小

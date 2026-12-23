@@ -13,7 +13,7 @@ import random
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from models.resnet50_modified import ModifiedResNet50
+from models.model_utils import load_trained_model
 from train_config import TrainConfig
 from utils.data_loader import get_data_transforms
 
@@ -25,22 +25,15 @@ class EvaluationGradCAM:
         self.config = config
         self.device = torch.device('cpu')
 
-        # Load model
-        self.model = ModifiedResNet50(
-            num_classes=config.num_classes,
-            dropout_rate=config.dropout_rate,
-            use_attention=config.use_triple_attention
-        ).to(self.device)
+        # Load model（按 checkpoint 中保存的结构重建，不联网下载预训练权重）
+        self.model, checkpoint = load_trained_model(model_path, config, self.device)
 
-        checkpoint = torch.load(model_path, map_location=self.device)
-        self.model.load_state_dict(checkpoint['model_state_dict'])
-        self.model.eval()
-
-        self.target_layer = self.model.backbone.layer4[-1].conv3
+        self.target_layer = self.model.gradcam_target_layer()  # 注意力模块输出（原为 layer4[-1].conv3）
         _, self.val_transform = get_data_transforms()
 
         print("✅ Evaluation Grad-CAM initialized")
-        print(f"📊 Model val accuracy: {checkpoint['metrics']['val_acc']:.2f}%")
+        if checkpoint.get('metrics'):
+            print(f"📊 Model val accuracy: {checkpoint['metrics']['val_acc']:.2f}%")
 
     def evaluate_attention(self, image_path, save_path=None):
         """评估模型注意力是否合理"""
@@ -106,7 +99,7 @@ class EvaluationGradCAM:
             gradients.append(grad_output[0].detach())
 
         forward_handle = self.target_layer.register_forward_hook(forward_hook)
-        backward_handle = self.target_layer.register_backward_hook(backward_hook)
+        backward_handle = self.target_layer.register_full_backward_hook(backward_hook)
 
         try:
             # Forward pass

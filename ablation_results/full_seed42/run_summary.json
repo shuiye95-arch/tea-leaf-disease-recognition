@@ -1,0 +1,113 @@
+{
+  "variant": "full",
+  "arch": {
+    "use_attention": true,
+    "head": "mlp"
+  },
+  "seed": 42,
+  "params": 29578092,
+  "best_epoch": 37,
+  "epochs_run": 50,
+  "num_epochs": 50,
+  "best_val_acc": 95.9214501510574,
+  "training_minutes": 10.92543259859085,
+  "use_mixup": true,
+  "test": {
+    "num_samples": 1325,
+    "accuracy": 0.9622641509433962,
+    "macro_precision": 0.9585058081435965,
+    "macro_recall": 0.9578951211097184,
+    "macro_f1": 0.9578685753052278,
+    "weighted_precision": 0.96283619691144,
+    "weighted_recall": 0.9622641509433962,
+    "weighted_f1": 0.9621823388848691,
+    "per_class": {
+      "Healthy leaf": {
+        "precision": 0.9375,
+        "recall": 0.9876543209876543,
+        "f1_score": 0.9619238476953907,
+        "support": 243
+      },
+      "Tea aglae leaf spot": {
+        "precision": 0.9922178988326849,
+        "recall": 0.9770114942528736,
+        "f1_score": 0.9845559845559846,
+        "support": 261
+      },
+      "Tea bud blight": {
+        "precision": 0.9590163934426229,
+        "recall": 1.0,
+        "f1_score": 0.9790794979079498,
+        "support": 234
+      },
+      "Tea cercospora scab": {
+        "precision": 0.9545454545454546,
+        "recall": 0.9356435643564357,
+        "f1_score": 0.945,
+        "support": 202
+      },
+      "Tea grey blight": {
+        "precision": 0.92,
+        "recall": 0.9126984126984127,
+        "f1_score": 0.9163346613545816,
+        "support": 126
+      },
+      "Tea leaf blight": {
+        "precision": 0.9877551020408163,
+        "recall": 0.9343629343629344,
+        "f1_score": 0.9603174603174603,
+        "support": 259
+      }
+    },
+    "confusion_matrix": [
+      [
+        240,
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      [
+        4,
+        255,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        234,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        0,
+        3,
+        189,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        3,
+        115,
+        3
+      ],
+      [
+        3,
+        2,
+        0,
+        4,
+        8,
+        242
+      ]
+    ]
+  }
+}
