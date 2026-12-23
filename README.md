@@ -2,7 +2,7 @@
 
 Six-class tea leaf disease classification (Healthy, Algal leaf spot, Bud blight, Cercospora scab, Grey blight, Leaf blight) on a **self-collected field dataset**. This was my undergraduate thesis project.
 
-基于 ResNet-50 的六类茶叶病害识别（本科毕业设计，自采田间数据集）。重点是数据泄漏的发现与无泄漏评估。
+基于 ResNet-50 的六类茶叶病害识别（自采田间数据集）。重点是数据泄漏的发现与无泄漏评估。
 
 ---
 
